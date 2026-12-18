@@ -9,6 +9,7 @@ Discord Tube is a video-first community platform with a premium discovery experi
 - One official Discord guild: commands are registered only in the configured guild; the bot leaves any other guild.
 - Reliable cross-product events: important website actions are written to a durable outbox and delivered to Discord with retries.
 - Secure by default: least-privilege bot permissions, explicit authorization, private original uploads, and auditable moderation.
+- Authentication decision: website accounts will use Discord OAuth2 through Passport's `passport-discord` strategy only. No email/password registration or email scope; this is not implemented yet. See [Authentication and Account Sessions](docs/AUTHENTICATION.md).
 - Honest delivery: this is a foundation, not a production-ready video service. Actual uploads, authentication, object-storage delivery, HLS playback, and moderation workflows remain in the roadmap.
 
 ## Repository layout
@@ -18,7 +19,7 @@ Discord Tube is a video-first community platform with a premium discovery experi
 - `apps/bot` — official one-guild Discord bot. Command definitions/handlers, service clients, outbox consumer, configuration, routing and utilities are separate modules.
 - `apps/worker` — BullMQ worker. Process lifecycle, environment validation, safe command runner, and video processor are separate modules.
 - `infra/db` — PostgreSQL schema and indexes.
-- `docs` — architecture, module boundaries, data model, bot behavior, security, and roadmap. See [Engineering and Code Structure](docs/ENGINEERING-STYLE.md) for coding conventions.
+- `docs` — architecture, authentication contract, module boundaries, data model, bot behavior, security, and roadmap. See [Authentication and Account Sessions](docs/AUTHENTICATION.md) for the Discord-only login contract and [Engineering and Code Structure](docs/ENGINEERING-STYLE.md) for coding conventions.
 
 ## Prerequisites
 
