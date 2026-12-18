@@ -33,7 +33,8 @@ A page should primarily compose components and load the data it needs. Move a se
 - `database/`: the PostgreSQL pool and its lifecycle.
 - `health/`: liveness and database-readiness endpoints.
 - `videos/`: HTTP controller, query DTO, domain service, and SQL repository. Controllers handle HTTP shape; services own use-case decisions; repositories own SQL.
-- `internal-events/`: request DTO, event controller, authentication/size/type checks, and outbox insert service.
+- `internal-events/`: request DTO, event controller, internal-key/size/type checks, and outbox insert service.
+- `auth/` (planned): Passport `passport-discord` OAuth entry/callback, local identity/session use cases, authentication guards, and focused tests. The contract is documented in [Authentication and Account Sessions](AUTHENTICATION.md); this module is not implemented yet.
 - New domain areas should follow the same pattern: a feature directory with its module and focused controller/service/repository/DTO files as needed. Avoid a single application-wide controller or oversized service.
 
 ### Discord bot — `apps/bot/src`
@@ -74,9 +75,14 @@ Keep processing status, moderation status, and visibility as separate dimensions
 
 Start with a modular monolith API, one web process, one bot process, and one or more workers. Add replicas based on measurements, not pre-emptively. PostgreSQL coordinates outbox claiming; BullMQ distributes CPU-intensive media work. Use CDN delivery so video bytes do not pass through the API. Add a dedicated search engine only when PostgreSQL search metrics demonstrate a need.
 
+## Account authentication — agreed target
+
+Discord Tube will use Discord OAuth2 through Passport's `passport-discord` strategy as its only website sign-in method. It must request only the `identify` scope; email/password registration, email verification, and local passwords are out of scope. Resolve accounts using the immutable Discord user ID, not a mutable username, avatar, or email. Keep the provider identity mapping separate from the local user record. After OAuth succeeds, issue a distinct Discord Tube session; do not expose or reuse Discord OAuth tokens as the website session. OAuth state must be validated with a durable server-side store. See [Authentication and Account Sessions](AUTHENTICATION.md) for the complete target contract and acceptance tests. This is an architectural decision, not a claim that login is already implemented.
+
 ## Trust boundaries
 
-- Browser -> API: authenticated session, CSRF-safe mutations, schema validation, and rate limits.
+- Browser -> API: authenticated first-party session, CSRF-safe mutations, schema validation, and rate limits.
+- API -> Discord OAuth: server-only client secret, exact callback allow-list, one-time OAuth state, and only the `identify` scope; never expose OAuth credentials to the browser.
 - Browser -> object storage: narrowly scoped short-lived upload authorization only.
 - Worker -> FFmpeg: validated canonical paths, no shell interpolation, CPU/memory/time limits, bounded process output, and limited network access.
 - API -> bot: durable DB outbox, not a public unauthenticated callback.
