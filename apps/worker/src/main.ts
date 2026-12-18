@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { Worker, type Job } from "bullmq";
-import IORedis from "ioredis";
+import { Redis } from "ioredis";
 import { spawn } from "node:child_process";
 import { mkdir, realpath, stat } from "node:fs/promises";
 import path from "node:path";
@@ -8,7 +8,7 @@ import path from "node:path";
 const redisUrl = process.env.REDIS_URL ?? "redis://localhost:6379";
 const workRoot = path.resolve(process.env.VIDEO_WORK_DIR ?? "./storage/work");
 await mkdir(workRoot, { recursive: true });
-const connection = new IORedis(redisUrl, { maxRetriesPerRequest: null, enableReadyCheck: true });
+const connection = new Redis(redisUrl, { maxRetriesPerRequest: null, enableReadyCheck: true });
 
 function run(command: string, args: string[]): Promise<string> {
   return new Promise((resolve, reject) => {
