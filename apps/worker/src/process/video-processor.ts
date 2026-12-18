@@ -4,7 +4,7 @@ import {
   PutObjectCommand,
   S3Client
 } from "@aws-sdk/client-s3";
-import { createWriteStream } from "node:fs";
+import { createReadStream, createWriteStream } from "node:fs";
 import { mkdir, readdir, realpath, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import type { Readable } from "node:stream";
