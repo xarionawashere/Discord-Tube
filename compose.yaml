@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: discord_tube
+      POSTGRES_USER: discord_tube
+      POSTGRES_PASSWORD: discord_tube_local_only
+    ports:
+      - "5432:5432"
+    volumes:
+      - discord_tube_pg:/var/lib/postgresql/data
+      - ./infra/db/001_initial.sql:/docker-entrypoint-initdb.d/001_initial.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U discord_tube -d discord_tube"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - discord_tube_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: local-dev-only
+      MINIO_ROOT_PASSWORD: local-dev-only-change-me
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - discord_tube_minio:/data
+    profiles: ["storage"]
+
+volumes:
+  discord_tube_pg:
+  discord_tube_redis:
+  discord_tube_minio:
