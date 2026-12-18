@@ -16,6 +16,17 @@ Discord Tube consists of a public video platform, an API, a dedicated media-proc
 
 ## Code module boundaries
 
+### Web — `apps/web`
+
+- `app/page.tsx`: composition root for the homepage; visual sections live in `components/home/`.
+- `app/watch/[id]/page.tsx`: composition root for the watch page; the player preview, title, channel actions, description, comments, and suggestions are separate components under `components/watch/`.
+- `app/studio/`: creator studio and local file-selection UI. Local selection must not be described as a completed upload.
+- `components/video-card.tsx`: reusable catalog card, with data types in `lib/video-types.ts`.
+- `lib/demo-content.ts`: sample content only; this must be replaced by API-backed data when real catalog endpoints are connected.
+- `styles/`: split into design tokens, shared styles, shell, home, watch, studio, and responsive rules. `app/globals.css` imports these style modules in the intended cascade order.
+
+A page should primarily compose components and load the data it needs. Move a section into its own component when it has independent layout, state, data, or likely future behavior.
+
 ### API — `apps/api/src`
 
 - `app.module.ts`: composition root only; it imports feature modules.
@@ -43,7 +54,7 @@ Discord Tube consists of a public video platform, an API, a dedicated media-proc
 - `process/run-command.ts`: safe child-process execution with `shell: false`, timeout, and bounded output.
 - `process/video-processor.ts`: validates the source/output workspace and performs ffprobe, thumbnail, and HLS operations.
 
-These boundaries are intentional: infrastructure, domain policy, external integrations, and process lifecycle should be independently reviewable and testable.
+These boundaries are intentional: infrastructure, domain policy, external integrations, presentation, and process lifecycle should be independently reviewable and testable.
 
 ## Event delivery
 

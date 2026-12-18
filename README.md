@@ -18,7 +18,7 @@ Discord Tube is a video-first community platform with a premium discovery experi
 - `apps/bot` — official one-guild Discord bot. Command definitions/handlers, service clients, outbox consumer, configuration, routing and utilities are separate modules.
 - `apps/worker` — BullMQ worker. Process lifecycle, environment validation, safe command runner, and video processor are separate modules.
 - `infra/db` — PostgreSQL schema and indexes.
-- `docs` — architecture, data model, bot behavior, security, and roadmap.
+- `docs` — architecture, module boundaries, data model, bot behavior, security, and roadmap. See [Engineering and Code Structure](docs/ENGINEERING-STYLE.md) for coding conventions.
 
 ## Prerequisites
 
