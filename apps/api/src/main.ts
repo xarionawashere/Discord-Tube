@@ -3,12 +3,14 @@ import "reflect-metadata";
 import { ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import helmet from "helmet";
+import passport from "passport";
 import { AppModule } from "./app.module";
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
   app.setGlobalPrefix("api/v1");
   app.use(helmet());
+  app.use(passport.initialize());
   app.enableCors({
     origin: (process.env.WEB_ORIGIN ?? "http://localhost:3000").split(",").map((value) => value.trim()),
     credentials: true,

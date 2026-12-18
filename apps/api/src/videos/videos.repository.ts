@@ -8,11 +8,31 @@ export type PublicVideoRecord = {
   title: string;
   description: string;
   thumbnail_key: string | null;
+  playback_manifest_key?: string | null;
   duration_seconds: number | null;
   view_count: string | number;
   published_at: Date | null;
   channel_handle: string;
   channel_name: string;
+};
+
+export type VideoWatchRecord = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  thumbnail_key: string | null;
+  playback_manifest_key: string | null;
+  duration_seconds: number | null;
+  view_count: string | number;
+  published_at: Date | null;
+  visibility: "public" | "unlisted" | "private";
+  status: string;
+  processing_status: string;
+  moderation_status: string;
+  channel_handle: string;
+  channel_name: string;
+  is_owner: boolean;
 };
 
 const PUBLIC_VIDEO_PREDICATE = `
@@ -24,7 +44,7 @@ const PUBLIC_VIDEO_PREDICATE = `
 `;
 
 const PUBLIC_VIDEO_COLUMNS = `
-  v.id, v.slug, v.title, v.description, v.thumbnail_key, v.duration_seconds,
+  v.id, v.slug, v.title, v.description, v.thumbnail_key, v.playback_manifest_key, v.duration_seconds,
   v.view_count, v.published_at, c.handle AS channel_handle, c.display_name AS channel_name
 `;
 
@@ -56,5 +76,51 @@ export class VideosRepository {
       [idOrSlug]
     );
     return result.rows[0] as PublicVideoRecord | undefined;
+  }
+
+  async findForViewer(idOrSlug: string, userId: string | null): Promise<VideoWatchRecord | undefined> {
+    const result = await this.database.query(
+      `SELECT ${PUBLIC_VIDEO_COLUMNS}, v.visibility, v.status, v.processing_status, v.moderation_status,
+              (c.user_id = $2::uuid) AS is_owner
+         FROM videos v
+         JOIN channels c ON c.id = v.channel_id
+        WHERE v.deleted_at IS NULL
+          AND v.processing_status = 'ready'
+          AND (v.id::text = $1 OR v.slug = $1)
+          AND (
+            c.user_id = $2::uuid
+            OR (
+              v.status = 'published'
+              AND v.visibility IN ('public', 'unlisted')
+              AND v.moderation_status IN ('approved', 'not_required')
+            )
+          )
+        LIMIT 1`,
+      [idOrSlug, userId]
+    );
+    return result.rows[0] as VideoWatchRecord | undefined;
+  }
+
+  async findPlaybackAccess(idOrSlug: string, userId: string | null): Promise<VideoWatchRecord | undefined> {
+    const result = await this.database.query(
+      `SELECT v.id, v.slug, v.visibility, v.status, v.processing_status, v.moderation_status,
+              v.thumbnail_key, v.playback_manifest_key, c.user_id = $2::uuid AS is_owner
+         FROM videos v
+         JOIN channels c ON c.id = v.channel_id
+        WHERE v.deleted_at IS NULL
+          AND v.processing_status = 'ready'
+          AND (v.id::text = $1 OR v.slug = $1)
+          AND (
+            c.user_id = $2::uuid
+            OR (
+              v.status = 'published'
+              AND v.visibility IN ('public', 'unlisted')
+              AND v.moderation_status IN ('approved', 'not_required')
+            )
+          )
+        LIMIT 1`,
+      [idOrSlug, userId]
+    );
+    return result.rows[0] as VideoWatchRecord | undefined;
   }
 }
