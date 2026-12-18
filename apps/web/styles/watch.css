@@ -382,3 +382,77 @@
   font-size:8px;
   color:#626a7e;
 }
+
+.live-watch-player video {
+  display:block;
+  width:100%;
+  height:100%;
+  background:#05070b;
+  object-fit:contain;
+}
+.live-player-error {
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:25px;
+  color:#e4dff5;
+  font-size:12px;
+  line-height:1.7;
+  background:#070912e8;
+}
+.watch-loading {
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:30px;
+  color:#aeb5c7;
+  background:#10141d;
+  font-size:12px;
+}
+.watch-unavailable {
+  max-width:650px;
+  margin:70px auto;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  gap:12px;
+  border:1px solid var(--line);
+  background:#10141d;
+  border-radius:14px;
+  padding:34px;
+  color:#bdc4d5;
+}
+.watch-unavailable h1 { margin:0; font-size:19px; color:#f0f0f7; }
+.watch-unavailable p { margin:0 0 8px; color:#8f98ac; font-size:11px; line-height:1.7; }
+.watch-review-notice {
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+  padding:12px 13px;
+  margin-top:14px;
+  border:1px solid #a78bfa2e;
+  border-radius:9px;
+  color:#c8baff;
+  background:#a78bfa09;
+  font-size:10px;
+  line-height:1.65;
+}
+.watch-review-notice svg { flex:none; }
+.watch-view-count {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  color:#a9b0c2;
+  font-size:9px;
+}
+.watch-duration {
+  padding:6px 8px;
+  border:1px solid var(--line);
+  border-radius:6px;
+  color:#a9b0c2;
+  font-size:9px;
+}
+.watch-recommendation-note { color:#7f879a; font-size:10px; line-height:1.7; }
