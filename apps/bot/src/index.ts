@@ -4,6 +4,7 @@ import {
   PermissionFlagsBits, type ChatInputCommandInteraction, type TextChannel
 } from "discord.js";
 import { Pool } from "pg";
+import { isOfficialGuild, resolveEventChannel } from "./routing.js";
 
 const token = process.env.DISCORD_TOKEN;
 const clientId = process.env.DISCORD_CLIENT_ID;
@@ -16,15 +17,11 @@ if (!token || !clientId || !officialGuildId || !databaseUrl) {
   throw new Error("DISCORD_TOKEN, DISCORD_CLIENT_ID, DISCORD_GUILD_ID and DATABASE_URL are required.");
 }
 
-const channelForEvent: Record<string, string | undefined> = {
-  "video.published": process.env.DISCORD_CHANNEL_VIDEO_ID,
-  "video.reported": process.env.DISCORD_CHANNEL_MODERATION_ID,
-  "moderation.review_required": process.env.DISCORD_CHANNEL_MODERATION_ID,
-  "moderation.action": process.env.DISCORD_CHANNEL_LOGS_ID,
-  "user.registered": process.env.DISCORD_CHANNEL_LOGS_ID,
-  "platform.event": process.env.DISCORD_CHANNEL_LOGS_ID,
-  "platform.incident": process.env.DISCORD_CHANNEL_LOGS_ID,
-  "announcement.published": process.env.DISCORD_CHANNEL_ANNOUNCEMENTS_ID
+const discordChannels: Record<string, string | undefined> = {
+  video: process.env.DISCORD_CHANNEL_VIDEO_ID,
+  logs: process.env.DISCORD_CHANNEL_LOGS_ID,
+  moderation: process.env.DISCORD_CHANNEL_MODERATION_ID,
+  announcements: process.env.DISCORD_CHANNEL_ANNOUNCEMENTS_ID
 };
 
 const pool = new Pool({ connectionString: databaseUrl, max: 5, application_name: "discord-tube-bot" });
@@ -55,7 +52,7 @@ function clip(value: unknown, maxLength: number): string {
 }
 
 async function hasManagePermission(interaction: ChatInputCommandInteraction): Promise<boolean> {
-  if (!interaction.inGuild() || interaction.guildId !== officialGuildId) return false;
+  if (!interaction.inGuild() || !isOfficialGuild(interaction.guildId, officialGuildId)) return false;
   return interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild) ?? false;
 }
 
@@ -70,7 +67,7 @@ async function replyError(interaction: ChatInputCommandInteraction, message: str
 client.once("ready", async (readyClient) => {
   console.log("Discord Tube bot online as " + readyClient.user.tag);
   for (const guild of readyClient.guilds.cache.values()) {
-    if (guild.id !== officialGuildId) {
+    if (!isOfficialGuild(guild.id, officialGuildId)) {
       console.warn("Unexpected guild detected; leaving guild " + guild.id);
       await guild.leave().catch((error: unknown) => console.error("Could not leave unexpected guild", error));
     }
@@ -84,7 +81,7 @@ client.once("ready", async (readyClient) => {
 });
 
 client.on("guildCreate", async (guild) => {
-  if (guild.id === officialGuildId) {
+  if (isOfficialGuild(guild.id, officialGuildId)) {
     console.log("Joined configured official guild " + guild.id);
     return;
   }
@@ -94,7 +91,7 @@ client.on("guildCreate", async (guild) => {
 
 client.on("interactionCreate", async (interaction) => {
   if (!interaction.isChatInputCommand()) return;
-  if (!interaction.inGuild() || interaction.guildId !== officialGuildId) {
+  if (!interaction.inGuild() || !isOfficialGuild(interaction.guildId, officialGuildId)) {
     await replyError(interaction, "Bu bot yalnızca Discord Tube resmî sunucusunda çalışır.");
     return;
   }
@@ -197,7 +194,7 @@ async function claimEvents(): Promise<OutboxEvent[]> {
 }
 
 async function deliverEvent(event: OutboxEvent): Promise<void> {
-  const channelId = channelForEvent[event.event_type];
+  const channelId = resolveEventChannel(event.event_type, discordChannels);
   if (!channelId) throw new Error("No Discord channel configured for event type " + event.event_type);
   const channel = await client.channels.fetch(channelId);
   if (!channel || !channel.isTextBased() || !("send" in channel)) {
