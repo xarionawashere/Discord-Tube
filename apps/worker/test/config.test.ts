@@ -7,7 +7,7 @@ test("worker configuration supplies conservative defaults", () => {
   assert.equal(config.redisUrl, "redis://localhost:6379");
   assert.equal(config.workRoot, "/workspace/discord-tube/storage/work");
   assert.equal(config.concurrency, 1);
-  assert.equal(config.maximumSourceBytes, 8 * 1024 * 1024 * 1024);
+  assert.equal(config.maximumSourceBytes, 5_000_000_000);
 });
 
 test("worker configuration rejects unsafe URL schemes and invalid concurrency", () => {
