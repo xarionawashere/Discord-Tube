@@ -6,17 +6,48 @@ Discord Tube consists of a public video platform, an API, a dedicated media-proc
 
 ## Runtime boundaries
 
-1. Web (Next.js): rendering, navigation, accessibility, and user interactions. It must not hold database or Discord credentials.
-2. API (NestJS): domain rules, authentication/authorization, metadata, upload-session orchestration, catalog reads, moderation, and event creation.
-3. PostgreSQL: source of truth for users, channels, videos, permissions, audit records, and transactional notification outbox.
-4. Redis/BullMQ: non-authoritative queue for retryable media-processing tasks. PostgreSQL remains the source of truth for business events.
-5. Worker: runs ffprobe/FFmpeg in a resource-limited process and produces validated outputs. A later phase will stream assets to object storage.
-6. Discord bot: one process, bound to DISCORD_GUILD_ID. It consumes pending outbox events and maps event types to configured channels. Slash commands are guild-scoped only.
-7. Object storage + CDN (production target): private originals; derived playback files delivered using signed or appropriately scoped URLs. Public playback must never expose private originals accidentally.
+1. **Web (Next.js):** rendering, navigation, accessibility, and user interactions. It must not hold database or Discord credentials.
+2. **API (NestJS):** domain rules, authentication/authorization, metadata, upload-session orchestration, catalog reads, moderation, and event creation.
+3. **PostgreSQL:** source of truth for users, channels, videos, permissions, audit records, and the notification outbox.
+4. **Redis/BullMQ:** non-authoritative queue for retryable media-processing tasks. PostgreSQL remains the source of truth for business events.
+5. **Worker:** runs ffprobe/FFmpeg with validated file paths, explicit time and output-size limits, and no shell interpolation. Current output remains on local disk; object-storage delivery is a later phase.
+6. **Discord bot:** one process, bound to `DISCORD_GUILD_ID`. It consumes pending outbox events and maps event types to configured channels. Slash commands are guild-scoped only.
+7. **Object storage + CDN (production target):** private originals; derived playback files delivered using signed or appropriately scoped URLs. Public playback must never expose private originals accidentally.
+
+## Code module boundaries
+
+### API — `apps/api/src`
+
+- `app.module.ts`: composition root only; it imports feature modules.
+- `database/`: the PostgreSQL pool and its lifecycle.
+- `health/`: liveness and database-readiness endpoints.
+- `videos/`: HTTP controller, query DTO, domain service, and SQL repository. Controllers handle HTTP shape; services own use-case decisions; repositories own SQL.
+- `internal-events/`: request DTO, event controller, authentication/size/type checks, and outbox insert service.
+- New domain areas should follow the same pattern: a feature directory with its module and focused controller/service/repository/DTO files as needed. Avoid a single application-wide controller or oversized service.
+
+### Discord bot — `apps/bot/src`
+
+- `index.ts`: process composition, Discord lifecycle, official-guild enforcement, command registration, and shutdown.
+- `config.ts`: validates required environment and canonicalizes configured service URLs.
+- `commands/definitions.ts`: guild-scoped slash-command definitions.
+- `commands/command-handler.ts`: authorization and command use cases.
+- `services/platform-api-client.ts`: bounded API calls with timeouts.
+- `services/outbox-consumer.ts`: durable claim, delivery, retry, and dead-letter behavior.
+- `routing.ts`: pure guild authorization and event-to-channel routing rules.
+- `utils/`: small shared text and error helpers.
+
+### Media worker — `apps/worker/src`
+
+- `main.ts`: creates the Redis connection and BullMQ worker; handles lifecycle only.
+- `config.ts`: validates concurrency, Redis URL, file size, and command resource limits.
+- `process/run-command.ts`: safe child-process execution with `shell: false`, timeout, and bounded output.
+- `process/video-processor.ts`: validates the source/output workspace and performs ffprobe, thumbnail, and HLS operations.
+
+These boundaries are intentional: infrastructure, domain policy, external integrations, and process lifecycle should be independently reviewable and testable.
 
 ## Event delivery
 
-Use a transactional outbox pattern. An API transaction writes the domain mutation and a notification_outbox row together. A bot worker claims rows with a lease and SKIP LOCKED, sends the corresponding Discord message, then marks the event processed. Failed sends return to the queue with capped exponential backoff and eventually become dead-lettered.
+Use a transactional outbox pattern. The domain mutation and its `notification_outbox` row should be written in the same database transaction. The bot claims rows using a lease and `FOR UPDATE SKIP LOCKED`, sends the corresponding Discord message, then marks the event processed. Failed sends return to the queue with capped exponential backoff and eventually become dead-lettered according to the row's `max_attempts`.
 
 Delivery is at-least-once, not exactly-once. A process can crash after Discord accepts a message but before the database records success. Include a short event identifier in embeds, alert on repeated failures, and provide an admin replay workflow before production.
 
@@ -24,9 +55,9 @@ Keep the bot independent of the website request lifecycle. A Discord outage must
 
 ## Video lifecycle
 
-created/uploading -> uploaded -> queued/processing -> ready -> moderation decision -> published.
+`created/uploading -> uploaded -> queued/processing -> ready -> moderation decision -> published`.
 
-Keep processing status, moderation status, and visibility as separate dimensions. A transcoded file does not imply permission to publish it. Public catalog queries must require a published state, ready processing, public visibility, and any required approval.
+Keep processing status, moderation status, and visibility as separate dimensions. A transcoded file does not imply permission to publish it. Public catalog queries must require a published state, ready processing, public visibility, and any required approval. The public catalog repository centralizes this predicate so a new endpoint does not accidentally expose pending, private, removed, or unprocessed videos.
 
 ## Scaling strategy
 
@@ -36,6 +67,6 @@ Start with a modular monolith API, one web process, one bot process, and one or 
 
 - Browser -> API: authenticated session, CSRF-safe mutations, schema validation, and rate limits.
 - Browser -> object storage: narrowly scoped short-lived upload authorization only.
-- Worker -> FFmpeg: validated local paths, no shell interpolation, CPU/memory/time limits, and limited network access.
+- Worker -> FFmpeg: validated canonical paths, no shell interpolation, CPU/memory/time limits, bounded process output, and limited network access.
 - API -> bot: durable DB outbox, not a public unauthenticated callback.
-- Bot -> Discord: guild allow-list, channel allow-list, least-privilege permissions, authorized command checks.
+- Bot -> Discord: guild allow-list, channel allow-list, least-privilege permissions, authorized command checks, and mention parsing disabled for platform-generated embeds.

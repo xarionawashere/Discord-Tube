@@ -1,16 +1,17 @@
 # Roadmap
 
-## Phase 0 — Foundation (current branch)
+## Phase 0 — Foundation and module structure
 
 - Monorepo and local infrastructure.
 - Premium responsive web shell and sample catalog/watch/studio screens.
 - API readiness and public published-video catalog reads.
 - PostgreSQL schema foundation.
-- Single-official-guild bot, guild-only commands, and durable outbox delivery.
-- Isolated FFmpeg worker foundation.
-- Basic CI and engineering documents.
+- Feature-based API modules with controller/service/repository/DTO separation.
+- Single-official-guild bot with separate command/configuration/API/outbox modules.
+- Media worker with separate config, source-path validation, process runner, and video-processing service.
+- CI with TypeScript checks, unit tests, and workspace builds.
 
-Exit criteria: packages type-check and build; local dependencies start; bot refuses non-official guilds; core flows have automated tests.
+Exit criteria: modules remain focused; package checks pass; source paths cannot escape the worker workspace; bot refuses non-official guilds; core authorization and routing rules are covered by tests.
 
 ## Phase 1 — Identity and channels
 
@@ -24,7 +25,7 @@ Exit criteria: packages type-check and build; local dependencies start; bot refu
 - Signed, short-lived, resumable multipart upload sessions.
 - S3-compatible storage adapter, private originals, cleanup for abandoned multipart uploads.
 - Upload completion verification, safe metadata extraction.
-- BullMQ producer and idempotent processing jobs.
+- Upload API creates trusted, idempotent BullMQ jobs; no browser-controlled file path may be enqueued.
 - HLS renditions and thumbnail generation; store derived assets and publish playback manifests through a CDN.
 - Upload and processing status screens.
 
