@@ -45,11 +45,6 @@ services:
       - "9001:9001"
     volumes:
       - discord_tube_minio:/data
-    healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
 
   minio-init:
     image: minio/mc:latest

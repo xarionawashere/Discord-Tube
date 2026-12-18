@@ -2,6 +2,7 @@ import { Injectable, OnModuleDestroy, ServiceUnavailableException } from "@nestj
 import {
   GetObjectCommand,
   HeadObjectCommand,
+  PutObjectCommand,
   S3Client
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
@@ -24,16 +25,13 @@ export class ObjectStorageService implements OnModuleDestroy {
       region: process.env.S3_REGION?.trim() || "us-east-1",
       ...(endpoint ? { endpoint } : {}),
       forcePathStyle: process.env.S3_FORCE_PATH_STYLE === "true",
-      ...(accessKeyId && secretAccessKey
-        ? { credentials: { accessKeyId, secretAccessKey } }
-        : {})
+      ...(accessKeyId && secretAccessKey ? { credentials: { accessKeyId, secretAccessKey } } : {})
     });
   }
 
   async createSignedUploadUrl(key: string, contentType: string, expiresInSeconds = 900): Promise<string> {
-    const bucket = this.getBucket();
-    return getSignedUrl(this.client, new (await import("@aws-sdk/client-s3")).PutObjectCommand({
-      Bucket: bucket,
+    return getSignedUrl(this.client, new PutObjectCommand({
+      Bucket: this.getBucket(),
       Key: key,
       ContentType: contentType
     }), { expiresIn: expiresInSeconds });
@@ -45,11 +43,7 @@ export class ObjectStorageService implements OnModuleDestroy {
       if (typeof response.ContentLength !== "number") {
         throw new ServiceUnavailableException("Depolama dosya boyutunu doğrulayamadı.");
       }
-      return {
-        contentLength: response.ContentLength,
-        contentType: response.ContentType,
-        eTag: response.ETag
-      };
+      return { contentLength: response.ContentLength, contentType: response.ContentType, eTag: response.ETag };
     } catch (error) {
       if (error instanceof ServiceUnavailableException) throw error;
       const status = (error as { $metadata?: { httpStatusCode?: number } })?.$metadata?.httpStatusCode;
@@ -65,9 +59,7 @@ export class ObjectStorageService implements OnModuleDestroy {
       return await this.client.send(new GetObjectCommand({ Bucket: this.getBucket(), Key: key }));
     } catch (error) {
       const status = (error as { $metadata?: { httpStatusCode?: number } })?.$metadata?.httpStatusCode;
-      if (status === 404 || (error as { name?: string })?.name === "NotFound" || (error as { name?: string })?.name === "NoSuchKey") {
-        return null;
-      }
+      if (status === 404 || (error as { name?: string })?.name === "NotFound" || (error as { name?: string })?.name === "NoSuchKey") return null;
       throw new ServiceUnavailableException("Video dosyası depolamadan alınamadı.");
     }
   }
