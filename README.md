@@ -51,4 +51,4 @@ This foundation includes the visual site shell, catalog demo content, watch-page
 
 ## Engineering workflow
 
-Work on feature branches and open pull requests. Keep main stable. Every meaningful vertical slice should include tests, migration updates where needed, operational notes, and a demonstrated end-to-end path before it is described as complete.
+For this repository, the owner prefers direct work on main rather than a PR workflow. Make focused commits to main unless the owner explicitly asks for a branch or pull request. Run pnpm typecheck, pnpm test, and pnpm build before considering a code change validated. Every meaningful vertical slice should include tests, migration updates where needed, operational notes, and a demonstrated end-to-end path before it is described as complete.

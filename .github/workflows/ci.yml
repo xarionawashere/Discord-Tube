@@ -23,5 +23,7 @@ jobs:
         run: pnpm install --no-frozen-lockfile
       - name: Type-check workspaces
         run: pnpm typecheck
+      - name: Unit tests
+        run: pnpm test
       - name: Build workspaces
         run: pnpm build

@@ -1,12 +1,15 @@
 # Contributing
 
-## Branches and pull requests
+## Preferred workflow for Discord Tube
 
-- Never push project implementation directly to main.
-- Use a focused branch such as feat/video-upload or fix/outbox-retry.
-- Open a pull request with intent, risk, tests, and operational impact.
-- Keep secrets, real user data, uploads, and generated media out of Git.
-- Do not report a feature as complete unless the real flow and failure cases have been verified.
+The project owner has chosen a direct-to-main workflow for this repository to keep iteration simple. Work directly on main and commit focused changes there unless the owner explicitly requests a separate branch or pull request.
+
+Before committing meaningful code changes, run:
+- pnpm typecheck
+- pnpm test
+- pnpm build
+
+If any check fails, fix the problem before describing the change as complete. Keep commits focused and describe their effect clearly.
 
 ## Definition of done
 
@@ -16,3 +19,8 @@
 - API contracts and operator docs are updated.
 - User-facing work remains responsive, accessible, and honest about placeholder states.
 - No secrets, private file URLs, or user-supplied untrusted content are logged.
+- Production readiness is not claimed until real upload, playback, authorization, moderation, backup, and operational flows have been verified.
+
+## Security
+
+Keep secrets, real user data, uploads, and generated media out of Git. Never commit .env or Discord credentials. Use .env.example only for non-sensitive placeholders.
