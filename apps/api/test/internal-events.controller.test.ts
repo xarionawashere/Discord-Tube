@@ -71,11 +71,11 @@ test("internal event intake rejects unsupported events and non-object payloads",
       (error: unknown) => error instanceof BadRequestException
     );
     await assert.rejects(
-      controller.create(secret, { eventType: "video.published", payload: ["not", "an", "object"] }),
+      controller.create(secret, { eventType: "video.published", payload: ["not", "an", "object"] as never }),
       (error: unknown) => error instanceof BadRequestException
     );
     await assert.rejects(
-      controller.create(secret, { eventType: "video.published", payload: null }),
+      controller.create(secret, { eventType: "video.published", payload: null as never }),
       (error: unknown) => error instanceof BadRequestException
     );
   });
