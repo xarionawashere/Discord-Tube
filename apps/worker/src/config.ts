@@ -86,7 +86,7 @@ export function loadWorkerConfiguration(
     concurrency: positiveInteger(env.VIDEO_WORKER_CONCURRENCY, 1, "VIDEO_WORKER_CONCURRENCY", 8),
     rateMax: positiveInteger(env.VIDEO_WORKER_RATE_MAX, 2, "VIDEO_WORKER_RATE_MAX", 100),
     rateWindowMs: positiveInteger(env.VIDEO_WORKER_RATE_WINDOW_MS, 1000, "VIDEO_WORKER_RATE_WINDOW_MS", 60_000),
-    maximumSourceBytes: positiveInteger(env.MAX_SOURCE_BYTES, 8 * 1024 * 1024 * 1024, "MAX_SOURCE_BYTES", Number.MAX_SAFE_INTEGER),
+    maximumSourceBytes: positiveInteger(env.MAX_SOURCE_BYTES, 5_000_000_000, "MAX_SOURCE_BYTES", Number.MAX_SAFE_INTEGER),
     commandTimeoutMs: positiveInteger(env.FFMPEG_COMMAND_TIMEOUT_MS, 30 * 60 * 1000, "FFMPEG_COMMAND_TIMEOUT_MS", 6 * 60 * 60 * 1000),
     maximumCommandOutputBytes: positiveInteger(env.FFMPEG_MAX_OUTPUT_BYTES, 2 * 1024 * 1024, "FFMPEG_MAX_OUTPUT_BYTES", 16 * 1024 * 1024),
     s3Region: env.S3_REGION?.trim() || "us-east-1",

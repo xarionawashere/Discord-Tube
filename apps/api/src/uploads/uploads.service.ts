@@ -66,7 +66,7 @@ export class UploadsService {
 
   async create(user: AuthenticatedUser, dto: CreateUploadDto) {
     if (!Number.isSafeInteger(dto.size) || dto.size <= 0 || dto.size > MAX_UPLOAD_BYTES) {
-      throw new BadRequestException("Dosya boyutu 1 bayt ile 8 GiB arasında olmalı.");
+      throw new BadRequestException("Dosya boyutu 1 bayt ile 5 GB arasında olmalı.");
     }
     const filename = safeFilename(dto.fileName);
     const mimeType = dto.mimeType;

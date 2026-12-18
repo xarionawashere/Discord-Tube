@@ -21,16 +21,39 @@ jobs:
           version: 10.26.1
       - name: Install dependencies
         run: pnpm install --no-frozen-lockfile
-      - name: Export generated dependency lockfile for repository maintenance
-        uses: actions/upload-artifact@v4
-        with:
-          name: pnpm-lockfile-${{ github.sha }}
-          path: pnpm-lock.yaml
-          if-no-files-found: error
-          retention-days: 1
       - name: Type-check workspaces
         run: pnpm typecheck
       - name: Unit tests
         run: pnpm test
       - name: Build workspaces
         run: pnpm build
+
+  # One-time migration: generate and commit the missing lockfile from a trusted main push.
+  # This job is removed immediately after the lockfile is committed and CI uses frozen installs.
+  bootstrap-lockfile:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: validate
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.26.1
+      - name: Generate and commit lockfile if missing
+        shell: bash
+        run: |
+          if [[ -f pnpm-lock.yaml ]]; then
+            echo "Lockfile already exists; no bootstrap change needed."
+            exit 0
+          fi
+          pnpm install --lockfile-only --no-frozen-lockfile
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pnpm-lock.yaml
+          git commit -m "chore(deps): pin workspace dependency graph"
+          git push origin HEAD:main
