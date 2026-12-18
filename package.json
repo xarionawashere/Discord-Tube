@@ -14,7 +14,7 @@
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "check": "pnpm typecheck && pnpm build",
-    "test": "pnpm --filter @discord-tube/api test && pnpm --filter @discord-tube/bot test"
+    "test": "pnpm --filter @discord-tube/api test && pnpm --filter @discord-tube/bot test && pnpm --filter @discord-tube/worker test"
   },
   "devDependencies": {
     "@types/node": "^22.19.0",
