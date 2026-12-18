@@ -1,3 +1,4 @@
+import "reflect-metadata";
 import assert from "node:assert/strict";
 import { plainToInstance } from "class-transformer";
 import { validateSync } from "class-validator";
