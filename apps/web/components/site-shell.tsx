@@ -2,11 +2,21 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import {
-  Bell, Compass, Flame, Film, History, House, ListVideo, Menu, Search,
+  Bell, Compass, Flame, Film, History, House, ListVideo, LogIn, Menu, Search,
   Sparkles, Upload, Users, X, Clapperboard
 } from "lucide-react";
+
+type AuthUser = {
+  id: string;
+  displayName: string;
+  role: "user" | "moderator" | "admin";
+  avatarUrl: string | null;
+  channel: { id: string; handle: string; displayName: string } | null;
+};
+
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000").replace(/\/+$/, "");
 
 const primaryNav = [
   { label: "Ana sayfa", href: "/", icon: House },
@@ -25,6 +35,28 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [account, setAccount] = useState<AuthUser | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(API_BASE_URL + "/api/v1/auth/me", { credentials: "include", cache: "no-store" })
+      .then(async (response) => response.ok ? response.json() : null)
+      .then((payload: { user?: AuthUser } | null) => {
+        if (!cancelled) setAccount(payload?.user ?? null);
+      })
+      .catch(() => {
+        if (!cancelled) setAccount(null);
+      });
+    return () => { cancelled = true; };
+  }, [pathname]);
+
+  async function signOut() {
+    try {
+      await fetch(API_BASE_URL + "/api/v1/auth/logout", { method: "POST", credentials: "include" });
+    } finally {
+      setAccount(null);
+    }
+  }
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -85,7 +117,13 @@ export function SiteShell({ children }: { children: ReactNode }) {
           <div className="topbar-actions">
             <button className="icon-button notification-button" aria-label="Bildirimler"><Bell size={19} /><span /></button>
             <Link href="/studio" className="upload-button"><Upload size={16} /><span>Video yükle</span></Link>
-            <button className="avatar-button" aria-label="Profil">D</button>
+            {account ? (
+              <button className="avatar-button" title={account.displayName + " — çıkış yap"} aria-label={account.displayName + " hesabından çıkış yap"} onClick={() => { void signOut(); }}>
+                {account.displayName.trim().slice(0, 1).toLocaleUpperCase("tr-TR") || "D"}
+              </button>
+            ) : (
+              <a className="upload-button" href={API_BASE_URL + "/api/v1/auth/discord"} aria-label="Discord ile giriş yap"><LogIn size={16} /><span>Discord ile giriş</span></a>
+            )}
           </div>
         </header>
         <main>{children}</main>

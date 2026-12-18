@@ -17,6 +17,9 @@
     "class-validator": "^0.14.2",
     "dotenv": "^17.2.3",
     "helmet": "^8.1.0",
+    "passport": "^0.7.0",
+    "passport-discord": "^0.1.4",
+    "passport-oauth2": "^1.8.0",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2"
@@ -24,6 +27,9 @@
   "devDependencies": {
     "@types/express": "^5.0.3",
     "@types/node": "^22.19.0",
+    "@types/passport": "^1.0.17",
+    "@types/passport-discord": "^0.1.15",
+    "@types/passport-oauth2": "^1.4.4",
     "@types/pg": "^8.15.5",
     "tsx": "^4.20.6",
     "typescript": "^5.9.3"
