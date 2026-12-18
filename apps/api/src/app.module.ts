@@ -1,11 +1,10 @@
 import { Module } from "@nestjs/common";
 import { DatabaseModule } from "./database/database.module";
-import { HealthController } from "./health/health.controller";
-import { VideosController } from "./videos/videos.controller";
-import { InternalEventsController } from "./internal-events/internal-events.controller";
+import { HealthModule } from "./health/health.module";
+import { VideosModule } from "./videos/videos.module";
+import { InternalEventsModule } from "./internal-events/internal-events.module";
 
 @Module({
-  imports: [DatabaseModule],
-  controllers: [HealthController, VideosController, InternalEventsController]
+  imports: [DatabaseModule, HealthModule, VideosModule, InternalEventsModule]
 })
 export class AppModule {}

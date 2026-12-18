@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BadRequestException, InternalServerErrorException, UnauthorizedException } from "@nestjs/common";
 import { InternalEventsController } from "../src/internal-events/internal-events.controller.js";
+import { InternalEventsService } from "../src/internal-events/internal-events.service.js";
 import type { DatabaseService } from "../src/database/database.service.js";
 
 type Call = { sql: string; values?: unknown[] };
@@ -14,7 +15,7 @@ function makeController() {
       return { rows: [{ id: "event-test-id", created_at: new Date("2026-12-18T00:00:00Z") }] };
     }
   } as unknown as DatabaseService;
-  return { controller: new InternalEventsController(fakeDatabase), calls };
+  return { controller: new InternalEventsController(new InternalEventsService(fakeDatabase)), calls };
 }
 
 async function withSecret<T>(secret: string | undefined, action: () => Promise<T>): Promise<T> {
