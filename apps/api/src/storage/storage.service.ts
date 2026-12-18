@@ -13,7 +13,7 @@ export type StoredObjectInfo = {
   eTag: string | undefined;
 };
 
-function clientOptions(endpoint: string | undefined): ConstructorParameters<typeof S3Client>[0] {
+function clientOptions(endpoint: string | undefined) {
   const accessKeyId = process.env.S3_ACCESS_KEY_ID?.trim();
   const secretAccessKey = process.env.S3_SECRET_ACCESS_KEY?.trim();
   return {
