@@ -1,6 +1,11 @@
 import { Type } from "class-transformer";
 import { IsIn, IsInt, IsString, IsUUID, Max, MaxLength, Min } from "class-validator";
 
+export class ProcessingStartedDto {
+  @IsUUID()
+  processingJobId!: string;
+}
+
 export class ProcessingCompleteDto {
   @IsUUID()
   processingJobId!: string;

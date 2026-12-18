@@ -6,7 +6,7 @@ import { readCookieValue, SESSION_COOKIE_NAME } from "../auth/auth.security";
 import { ObjectStorageService } from "../storage/storage.service";
 import { VideosService } from "./videos.service";
 
-const ALLOWED_ASSET_NAME = /^(?:index\.m3u8|thumbnail\.jpg|segment_\d{5}\.ts)$/;
+const ALLOWED_ASSET_NAME = /^(?:index\.m3u8|thumbnail\.jpg|segment_\d{5,8}\.ts)$/;
 
 @Controller("videos")
 export class VideoPlaybackController {

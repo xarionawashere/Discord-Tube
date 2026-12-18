@@ -4,11 +4,39 @@ import {
 } from "@nestjs/common";
 import { DatabaseService } from "../database/database.service";
 import { safeEqual } from "../internal-events/event-security";
-import { ProcessingCompleteDto, ProcessingFailedDto } from "./processing.dto";
+import { ProcessingCompleteDto, ProcessingFailedDto, ProcessingStartedDto } from "./processing.dto";
 
 @Controller("internal/processing")
 export class InternalProcessingController {
   constructor(private readonly database: DatabaseService) {}
+
+  @Post(":videoId/started")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async started(
+    @Headers("x-internal-api-key") suppliedKey: string | undefined,
+    @Param("videoId", new ParseUUIDPipe()) videoId: string,
+    @Body() body: ProcessingStartedDto
+  ): Promise<void> {
+    this.assertInternalKey(suppliedKey);
+    await this.database.transaction(async (client) => {
+      const jobResult = await client.query<{ id: string; status: string }>(
+        "SELECT id, status FROM processing_jobs WHERE id = $1 AND video_id = $2 FOR UPDATE",
+        [body.processingJobId, videoId]
+      );
+      const job = jobResult.rows[0];
+      if (!job) throw new UnauthorizedException("İşleme işi bulunamadı.");
+      if (job.status === "completed" || job.status === "failed") return;
+      await client.query(
+        "UPDATE processing_jobs SET status = 'processing', started_at = COALESCE(started_at, now()) WHERE id = $1 AND video_id = $2",
+        [body.processingJobId, videoId]
+      );
+      await client.query(
+        "UPDATE videos SET status = 'processing', processing_status = 'processing', updated_at = now() " +
+          "WHERE id = $1 AND processing_status IN ('queued', 'processing') AND deleted_at IS NULL",
+        [videoId]
+      );
+    });
+  }
 
   @Post(":videoId/complete")
   @HttpCode(HttpStatus.NO_CONTENT)
