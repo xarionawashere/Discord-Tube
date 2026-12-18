@@ -5,7 +5,6 @@ import { DatabaseService } from "../database/database.service";
 import {
   OAUTH_BINDING_COOKIE_NAME,
   OAUTH_STATE_TTL_SECONDS,
-  OAUTH_CALLBACK_PATH,
   oauthBindingCookieHeader,
   readCookieValue,
   sha256Hex
@@ -26,7 +25,7 @@ export class DiscordOAuthStateStore implements oauth2.StateStore {
 
     void this.createState(req).then(
       (state) => callback(null, state),
-      (error: unknown) => callback(error instanceof Error ? error : new Error("OAuth state could not be stored."))
+      (error: unknown) => callback(error instanceof Error ? error : new Error("OAuth state could not be stored."), undefined)
     );
   }
 
