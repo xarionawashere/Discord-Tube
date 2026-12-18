@@ -1,7 +1,7 @@
 import { Type } from "class-transformer";
 import { IsIn, IsInt, IsOptional, IsString, Max, Min, MaxLength, MinLength } from "class-validator";
 
-export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024 * 1024;
+export const MAX_UPLOAD_BYTES = 5_000_000_000;
 export const ALLOWED_VIDEO_MIME_TYPES = [
   "video/mp4",
   "video/webm",

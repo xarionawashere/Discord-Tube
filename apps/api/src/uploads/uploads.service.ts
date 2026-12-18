@@ -12,7 +12,7 @@ import { ObjectStorageService } from "../storage/storage.service";
 import { CreateUploadDto, MAX_UPLOAD_BYTES } from "./upload.dto";
 import { UploadQueueService } from "./upload-queue.service";
 
-const UPLOAD_URL_TTL_SECONDS = 15 * 60;
+const UPLOAD_URL_TTL_SECONDS = 60 * 60;
 
 type CreatedUpload = {
   uploadSessionId: string;
@@ -188,9 +188,9 @@ export class UploadsService {
       }
 
       await client.query(
-        "INSERT INTO video_assets (video_id, asset_kind, storage_key, mime_type, byte_size, checksum_sha256) " +
-          "VALUES ($1, 'original', $2, $3, $4, $5) ON CONFLICT (video_id, asset_kind, storage_key) DO NOTHING",
-        [locked.video_id, locked.storage_key, locked.declared_mime_type ?? "application/octet-stream", expectedBytes, object.eTag?.replace(/\"/g, "").slice(0, 64) ?? null]
+        "INSERT INTO video_assets (video_id, asset_kind, storage_key, mime_type, byte_size) " +
+          "VALUES ($1, 'original', $2, $3, $4) ON CONFLICT (video_id, asset_kind, storage_key) DO NOTHING",
+        [locked.video_id, locked.storage_key, locked.declared_mime_type ?? "application/octet-stream", expectedBytes]
       );
       await client.query(
         "UPDATE upload_sessions SET status = 'uploaded', received_bytes = expected_bytes, completed_at = now() " +

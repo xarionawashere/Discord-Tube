@@ -8,6 +8,8 @@ export interface AuthenticatedRequest extends Request {
   authUser?: AuthenticatedUser;
 }
 
+const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+
 @Injectable()
 export class SessionAuthGuard implements CanActivate {
   constructor(private readonly auth: AuthService) {}
@@ -16,6 +18,10 @@ export class SessionAuthGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const token = readCookieValue(request.headers.cookie, SESSION_COOKIE_NAME);
     request.authUser = await this.auth.currentUser(token);
+
+    if (!SAFE_METHODS.has(request.method.toUpperCase())) {
+      this.auth.assertTrustedOrigin(request.headers.origin);
+    }
     return true;
   }
 }

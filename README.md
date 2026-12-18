@@ -1,6 +1,6 @@
 # Discord Tube
 
-Discord Tube is a video-first community platform with a premium discovery experience and one official Discord community bot. The website and bot are separate runtime applications connected through a shared API, PostgreSQL, a durable notification outbox, Redis/BullMQ, and private S3-compatible storage.
+Discord Tube is a video-first community platform with a premium discovery experience and one official Discord community bot. The website and bot are separate runtime applications connected through a shared API, PostgreSQL, a durable notification outbox, Redis/BullMQ, and private S3-compatible storage (with presigned single-PUT uploads capped at 5 GB).
 
 ## Product principles
 
@@ -35,7 +35,7 @@ Discord Tube is a video-first community platform with a premium discovery experi
 1. Copy .env.example to .env and set local-only values. Never commit .env.
 2. Configure DISCORD_OAUTH_CLIENT_ID, DISCORD_OAUTH_CLIENT_SECRET, and callback URL http://localhost:4000/api/v1/auth/discord/callback in your Discord application for local testing.
 3. Set a long random INTERNAL_API_KEY (at least 32 characters). The same value must be available to the API and worker.
-4. Start local dependencies with docker compose up -d. Compose starts PostgreSQL, Redis, MinIO, creates the local object bucket, and configures browser CORS.
+4. Start local dependencies with docker compose up -d. Compose starts PostgreSQL, Redis, MinIO, creates the local object bucket, and configures browser CORS. If you run the web site on another origin, update infra/storage/minio-cors.json accordingly.
 5. On a new PostgreSQL volume, Compose applies migrations 001, 002, and 003. On an existing volume, the first-initialization SQL files do not rerun. Back up and apply unapplied migrations manually; do not remove a volume to force migrations.
 6. Install dependencies with pnpm install.
 7. Start the website with pnpm dev:web, the API with pnpm dev:api, and the bot with pnpm dev:bot.

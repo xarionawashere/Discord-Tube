@@ -13,24 +13,31 @@ export type StoredObjectInfo = {
   eTag: string | undefined;
 };
 
+function clientOptions(endpoint: string | undefined): ConstructorParameters<typeof S3Client>[0] {
+  const accessKeyId = process.env.S3_ACCESS_KEY_ID?.trim();
+  const secretAccessKey = process.env.S3_SECRET_ACCESS_KEY?.trim();
+  return {
+    region: process.env.S3_REGION?.trim() || "us-east-1",
+    ...(endpoint ? { endpoint } : {}),
+    forcePathStyle: process.env.S3_FORCE_PATH_STYLE === "true",
+    ...(accessKeyId && secretAccessKey ? { credentials: { accessKeyId, secretAccessKey } } : {})
+  };
+}
+
 @Injectable()
 export class ObjectStorageService implements OnModuleDestroy {
   private readonly client: S3Client;
+  private readonly presignClient: S3Client;
 
   constructor() {
     const endpoint = process.env.S3_ENDPOINT?.trim();
-    const accessKeyId = process.env.S3_ACCESS_KEY_ID?.trim();
-    const secretAccessKey = process.env.S3_SECRET_ACCESS_KEY?.trim();
-    this.client = new S3Client({
-      region: process.env.S3_REGION?.trim() || "us-east-1",
-      ...(endpoint ? { endpoint } : {}),
-      forcePathStyle: process.env.S3_FORCE_PATH_STYLE === "true",
-      ...(accessKeyId && secretAccessKey ? { credentials: { accessKeyId, secretAccessKey } } : {})
-    });
+    const publicEndpoint = process.env.S3_PUBLIC_ENDPOINT?.trim() || endpoint;
+    this.client = new S3Client(clientOptions(endpoint));
+    this.presignClient = publicEndpoint === endpoint ? this.client : new S3Client(clientOptions(publicEndpoint));
   }
 
-  async createSignedUploadUrl(key: string, contentType: string, expiresInSeconds = 900): Promise<string> {
-    return getSignedUrl(this.client, new PutObjectCommand({
+  async createSignedUploadUrl(key: string, contentType: string, expiresInSeconds = 3600): Promise<string> {
+    return getSignedUrl(this.presignClient, new PutObjectCommand({
       Bucket: this.getBucket(),
       Key: key,
       ContentType: contentType
@@ -72,5 +79,6 @@ export class ObjectStorageService implements OnModuleDestroy {
 
   async onModuleDestroy(): Promise<void> {
     this.client.destroy();
+    if (this.presignClient !== this.client) this.presignClient.destroy();
   }
 }

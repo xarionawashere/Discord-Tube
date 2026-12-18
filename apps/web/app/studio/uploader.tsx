@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "r
 import { FileVideo, FolderUp, ImagePlus, ShieldCheck, X, RefreshCw, LogIn } from "lucide-react";
 
 const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000").replace(/\/+$/, "");
-const MAX_UPLOAD_BYTES = 8 * 1024 * 1024 * 1024;
+const MAX_UPLOAD_BYTES = 5_000_000_000;
 const MIME_BY_EXTENSION: Record<string, string> = {
   mp4: "video/mp4",
   webm: "video/webm",
@@ -117,7 +117,7 @@ export function Uploader() {
     if (!title) setTitle(next.name.replace(/\.[^.]+$/, "").replace(/[-_]/g, " "));
     const mimeType = mimeTypeForFile(next);
     if (!mimeType) setError("Yalnızca MP4, WebM, MOV ve MKV video dosyaları destekleniyor.");
-    else if (next.size <= 0 || next.size > MAX_UPLOAD_BYTES) setError("Dosya boyutu 1 bayt ile 8 GiB arasında olmalı.");
+    else if (next.size <= 0 || next.size > MAX_UPLOAD_BYTES) setError("Dosya boyutu 1 bayt ile 5 GB arasında olmalı.");
     else setStatusLine("Dosya seçildi. Başlık ve ayrıntıları kontrol edip yüklemeyi başlat.");
   }
 
@@ -295,7 +295,7 @@ export function Uploader() {
             <div className="drop-title">Videonu buraya bırak</div>
             <p>veya cihazından bir dosya seç</p>
             <button type="button" className="button-primary browse-button" disabled={busy} onClick={() => inputRef.current?.click()}>Dosya seç <FolderUp size={15} /></button>
-            <small>MP4, WebM, MOV veya MKV · En fazla 8 GiB</small>
+            <small>MP4, WebM, MOV veya MKV · En fazla 5 GB</small>
           </>
         )}
       </div>
