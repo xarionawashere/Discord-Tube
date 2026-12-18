@@ -1,14 +1,8 @@
 import Link from "next/link";
+import { demoWatchSuggestions as suggestions } from "../../../lib/demo-content";
 import { ArrowLeft, Bell, Flag, Heart, MessageCircle, MoreHorizontal, Share2, ThumbsUp } from "lucide-react";
 
 type WatchPageProps = { params: Promise<{ id: string }> };
-
-const suggestions = [
-  { title: "Yeni bir bakış açısı", channel: "Atölye 01", duration: "09:34", poster: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=500&q=80" },
-  { title: "Evrenin sessizliği", channel: "Merak Atlası", duration: "31:05", poster: "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=500&q=80" },
-  { title: "Sahnenin arkasında", channel: "Sahne Arkası", duration: "21:10", poster: "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=500&q=80" },
-  { title: "Bir odada, tek mikrofonla", channel: "Oda Sessions", duration: "12:08", poster: "https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=500&q=80" }
-];
 
 export default async function WatchPage({ params }: WatchPageProps) {
   const { id } = await params;

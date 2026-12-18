@@ -1,19 +1,7 @@
 import Link from "next/link";
 import { Clock3, MoreHorizontal, Play, ThumbsUp } from "lucide-react";
 
-export type VideoCardData = {
-  id: string;
-  title: string;
-  channel: string;
-  avatar: string;
-  views: string;
-  age: string;
-  duration: string;
-  category: string;
-  poster: string;
-  likes: string;
-  featured?: boolean;
-};
+import type { VideoCardData } from "../lib/video-types";
 
 export function VideoCard({ video }: { video: VideoCardData }) {
   return (
